@@ -1,0 +1,37 @@
+# Build artifacts and outputs
+**/Debug/
+**/Release/
+*.o
+*.elf
+*.bin
+*.map
+*.list
+*-trusted.bin
+
+# Large neural network data files
+network_data.hex
+network_data.*.bin
+network_atonbuf.*.raw
+
+# Generated library files
+*.a
+
+# Python cache
+**/*.pyc
+**/__pycache__/
+
+# OS files
+.DS_Store
+Thumbs.db
+*~
+
+# Windows reserved filenames
+nul
+
+# STM32CubeMX generated metadata
+.mxproject
+
+# Backup files
+*.bak
+*.swp
+*.swo
