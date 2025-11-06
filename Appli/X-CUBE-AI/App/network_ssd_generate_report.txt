@@ -1,6 +1,6 @@
 ST Edge AI Core v2.2.0-20266 2adc00962
-Created date          : 2025-11-01 18:25:08
-Parameters            : generate --target stm32n6 --name network -m D:/ssd_mobilenet_v2_fpnlite_035_192_int8.tflite --st-neural-art n6-allmems-O3@C:/Users/user/STM32Cube/Repository/Packs/STMicroelectronics/X-CUBE-AI/10.2.0/scripts/N6_scripts/user_neuralart.json --workspace C:/Users/user/AppData/Local/Temp/mxAI_workspace870663524270014039470293357624178 --output C:/Users/user/.stm32cubemx/network_output
+Created date          : 2025-11-06 21:57:35
+Parameters            : generate --target stm32n6 --name network_ssd -m D:/ssd_mobilenet_v2_fpnlite_035_192_int8.tflite --st-neural-art n6-allmems-O3-2@C:/Users/user/STM32Cube/Repository/Packs/STMicroelectronics/X-CUBE-AI/10.2.0/scripts/N6_scripts/user_neuralart.json --workspace C:/Users/user/AppData/Local/Temp/mxAI_workspace2381307479640015109372484663110504 --output C:/Users/user/.stm32cubemx/network_ssd_output
 
 Model name - ssd_mobilenet_v2_fpnlite_035_192_int8
 ------ --------------------------------------------- ----------------------- ----------------- ----------- -------------------------- 
@@ -412,11 +412,12 @@ model: macc=125,137,384 weights=1,125,128 activations=-- io=--
 Compilation details
 ------------------------------------------------------------------------------------
 Compiler version: 1.1.1-14
-Compiler arguments:  -i C:\Users\user\.stm32cubemx\network_output\ssd_mobilenet_v2_fpnlite_035_192_int8_OE_3_3_0.onnx --json-quant-file C:\Users\user\.stm32cubemx\network_output\ssd_mobilenet_v2_fpnlite_035_192_int8_OE_3_3_0_Q.json -g network.c --load-mdesc C:\Users\user\STM32Cube\Repository\Packs\STMicroelectronics\X-CUBE-AI\10.2.0\scripts\N6_scripts\my_mdescs\stm32n6.mdesc --load-mpool C:\Users\user\STM32Cube\Repository\Packs\STMicroelectronics\X-CUBE-AI\10.2.0\scripts\N6_scripts\my_mpools\stm32n6.mpool --save-mpool-file C:\Users\user\AppData\Local\Temp\mxAI_workspace870663524270014039470293357624178\neural_art__network\stm32n6.mpool --out-dir-prefix C:\Users\user\AppData\Local\Temp\mxAI_workspace870663524270014039470293357624178\neural_art__network/ --optimization 3 --all-buffers-info --mvei --cache-maintenance --Oauto-sched --native-float --enable-virtual-mem-pools --Omax-ca-pipe 4 --Ocache-opt --Os --output-info-file c_info.json
+Compiler arguments:  -i C:\Users\user\.stm32cubemx\network_ssd_output\ssd_mobilenet_v2_fpnlite_035_192_int8_OE_3_3_0.onnx --json-quant-file C:\Users\user\.stm32cubemx\network_ssd_output\ssd_mobilenet_v2_fpnlite_035_192_int8_OE_3_3_0_Q.json -g network_ssd.c --load-mdesc C:\Users\user\STM32Cube\Repository\Packs\STMicroelectronics\X-CUBE-AI\10.2.0\Utilities\configs\stm32n6.mdesc --load-mpool C:\Users\user\STM32Cube\Repository\Packs\STMicroelectronics\X-CUBE-AI\10.2.0\scripts\N6_scripts\my_mpools\stm32n6_n6-allmems-O3_bkp.mpool --save-mpool-file C:\Users\user\AppData\Local\Temp\mxAI_workspace2381307479640015109372484663110504\neural_art__network_ssd\stm32n6_n6-allmems-O3_bkp.mpool --out-dir-prefix C:\Users\user\AppData\Local\Temp\mxAI_workspace2381307479640015109372484663110504\neural_art__network_ssd/ --Os --optimization 3 --all-buffers-info --mvei --cache-maintenance --Oauto-sched --native-float --enable-virtual-mem-pools --Omax-ca-pipe 4 --Ocache-opt --output-info-file c_info.json --network-name network_ssd
 ====================================================================================
 
 Memory usage information  (input/output buffers are included in activations)
 ------------------------------------------------------------------------------------
+	pool10     [0x00000000 - 0x00000000]:          0  B /          0  B  (  0.00 % used) -- weights:          0  B (  0.00 % used)  activations:          0  B (  0.00 % used)
 	flexMEM    [0x34000000 - 0x34000000]:          0  B /          0  B  (  0.00 % used) -- weights:          0  B (  0.00 % used)  activations:          0  B (  0.00 % used)
 	cpuRAM1    [0x34064000 - 0x34064000]:          0  B /          0  B  (  0.00 % used) -- weights:          0  B (  0.00 % used)  activations:          0  B (  0.00 % used)
 	cpuRAM2    [0x34100000 - 0x34200000]:          0  B /      1.000 MB  (  0.00 % used) -- weights:          0  B (  0.00 % used)  activations:          0  B (  0.00 % used)
@@ -424,7 +425,7 @@ Memory usage information  (input/output buffers are included in activations)
 	npuRAM4    [0x34270000 - 0x342E0000]:    168.078 kB /    448.000 kB  ( 37.52 % used) -- weights:          0  B (  0.00 % used)  activations:    168.078 kB ( 37.52 % used)
 	npuRAM5    [0x342E0000 - 0x34350000]:    432.000 kB /    448.000 kB  ( 96.43 % used) -- weights:          0  B (  0.00 % used)  activations:    432.000 kB ( 96.43 % used)
 	npuRAM6    [0x34350000 - 0x343C0000]:          0  B /    448.000 kB  (  0.00 % used) -- weights:          0  B (  0.00 % used)  activations:          0  B (  0.00 % used)
-	octoFlash  [0x71000000 - 0x78000000]:      1.526 MB /    112.000 MB  (  1.36 % used) -- weights:      1.526 MB (  1.36 % used)  activations:          0  B (  0.00 % used)
+	octoFlash  [0x71014000 - 0x71214000]:      1.526 MB /      2.000 MB  ( 76.30 % used) -- weights:      1.526 MB ( 76.30 % used)  activations:          0  B (  0.00 % used)
 	hyperRAM   [0x90000000 - 0x92000000]:          0  B /     32.000 MB  (  0.00 % used) -- weights:          0  B (  0.00 % used)  activations:          0  B (  0.00 % used)
 ---
 Total:                                             2.112 MB                                  -- weights:      1.526 MB                  activations:    600.078 kB                   
@@ -435,7 +436,7 @@ Used memory ranges
 ------------------------------------------------------------------------------------
 	npuRAM4    [0x34270000 - 0x342E0000]: 0x34270000-0x3429A050
 	npuRAM5    [0x342E0000 - 0x34350000]: 0x342E0000-0x3434C000
-	octoFlash  [0x71000000 - 0x78000000]: 0x71000000-0x71186A30
+	octoFlash  [0x71014000 - 0x71214000]: 0x71014000-0x7119AA30
 ====================================================================================
 
 Epochs details
@@ -576,19 +577,18 @@ epoch 128     HW
  ------------------------------- -------- ----------- ------ --------- 
  module                              text      rodata   data       bss 
  ------------------------------- -------- ----------- ------ --------- 
- network.o                         25,164     291,838      0         0 
+ network_ssd.o                     25,164     291,838      0         0 
  NetworkRuntime1020_CM55_GCC.a     17,004          16      0         0 
- ll_aton_reloc_network.o                0           0      0         0 
  lib (toolchain)*                     902         624      0         0 
- ll atonn runtime                  10,560      29,611    152     1,637 
+ ll atonn runtime                  10,560      29,615    152     1,637 
  ------------------------------- -------- ----------- ------ --------- 
- RT total**                        53,630     322,089    152     1,637 
+ RT total**                        53,630     322,093    152     1,637 
  ------------------------------- -------- ----------- ------ --------- 
  weights                                0   1,600,033      0         0 
  activations                            0           0      0   614,480 
  io                                     0           0      0         0 
  ------------------------------- -------- ----------- ------ --------- 
- TOTAL                             53,630   1,922,122    152   616,117 
+ TOTAL                             53,630   1,922,126    152   616,117 
  ------------------------------- -------- ----------- ------ --------- 
  *  toolchain objects (libm/libgcc*)
  ** RT AI runtime objects (kernels+infrastructure)
@@ -597,9 +597,9 @@ epoch 128     HW
   --------------------------------------------------
                FLASH (ro)      %*   RAM (rw)      % 
   --------------------------------------------------
-  RT total        375,871   19.0%      1,789   0.3% 
+  RT total        375,875   19.0%      1,789   0.3% 
   --------------------------------------------------
-  TOTAL         1,975,904            616,269        
+  TOTAL         1,975,908            616,269        
   --------------------------------------------------
   *  rt/total
 

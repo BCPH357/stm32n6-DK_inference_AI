@@ -51,7 +51,7 @@
 
 /* Entry points --------------------------------------------------------------*/
 
-LL_ATON_DECLARE_NAMED_NN_INSTANCE_AND_INTERFACE(Default)
+LL_ATON_DECLARE_NAMED_NN_INSTANCE_AND_INTERFACE(network_ssd)
 uint8_t *buffer_in;
 uint8_t *buffer_out;
 
@@ -106,6 +106,15 @@ void MX_X_CUBE_AI_Init(void)
     RAMCFG_SRAM4_AXI->CR &= ~RAMCFG_CR_SRAMSD;
     RAMCFG_SRAM5_AXI->CR &= ~RAMCFG_CR_SRAMSD;
     RAMCFG_SRAM6_AXI->CR &= ~RAMCFG_CR_SRAMSD;
+    BSP_XSPI_NOR_Init_t xspiInit;
+    xspiInit.InterfaceMode = MX66UW1G45G_OPI_MODE;
+    xspiInit.TransferRate = MX66UW1G45G_DTR_TRANSFER;
+    BSP_XSPI_NOR_Init(0,&xspiInit);
+    BSP_XSPI_NOR_EnableMemoryMappedMode(0);
+    MODIFY_REG(XSPI2->CR, XSPI_CR_NOPREF, HAL_XSPI_AUTOMATIC_PREFETCH_DISABLE);
+    BSP_XSPI_RAM_Init(0);
+    BSP_XSPI_RAM_EnableMemoryMappedMode(0);
+    MODIFY_REG(XSPI1->CR, XSPI_CR_NOPREF, HAL_XSPI_AUTOMATIC_PREFETCH_DISABLE);
     set_clk_sleep_mode();
     __HAL_RCC_NPU_CLK_ENABLE();
     __HAL_RCC_NPU_FORCE_RESET();
@@ -114,143 +123,117 @@ void MX_X_CUBE_AI_Init(void)
     /* USER CODE BEGIN 5 */
     /* USER CODE END 5 */
 }
-// Initialize these 2 variables at the begining of the file
+
+static inline void cache_clean_range(void *addr, size_t size) {
+    // 你原本的：mcu_cache_clean_range(addr, size);
+    // 若沒有 clean_range 但有 clean_invalidate_range，可先用 clean_range 即可
+    mcu_cache_clean_range(addr, size);
+}
+static inline void cache_invalidate_range(void *addr, size_t size) {
+    // 你原本的：mcu_cache_invalidate_range(addr, size);
+    mcu_cache_invalidate_range(addr, size);
+}
+
+// Initialize the two following variables at the beginning of the file
 uint32_t buff_in_len, buff_out_len;
 
 void MX_X_CUBE_AI_Process(void)
 {
     /* USER CODE BEGIN 6 */
-	LL_ATON_RT_RetValues_t ll_aton_rt_ret = LL_ATON_RT_DONE;
-	const LL_Buffer_InfoTypeDef * ibuffersInfos = NN_Interface_Default.input_buffers_info();
-	const LL_Buffer_InfoTypeDef * obuffersInfos = NN_Interface_Default.output_buffers_info();
-	buffer_in = (uint8_t *)LL_Buffer_addr_start(&ibuffersInfos[0]);
-	buffer_out = (uint8_t *)LL_Buffer_addr_start(&obuffersInfos[0]);
-	// Printing buffer start and end addresses.
-	printf("Input buffer: offset start = %lu, \n \r offset end = %lu \n \r",ibuffersInfos->offset_start,ibuffersInfos->offset_end);
-	printf("Output buffer: offset start = %lu, \n \r offset end = %lu \n \r",obuffersInfos->offset_start,obuffersInfos->offset_end);
-	// Getting buffer size and printing it.
-	buff_in_len = ibuffersInfos->offset_end - ibuffersInfos->offset_start;
-	buff_out_len = obuffersInfos->offset_end - obuffersInfos->offset_start;
-	printf("Buffer input size = %lu \n\r Buffer output size = %lu \n\r", buff_in_len, buff_out_len);
-	uint8_t val = 10;
-	LL_ATON_RT_RuntimeInit();
-	// Run 10 inferences
-	for (int inferenceNb = 0; inferenceNb < 10; ++inferenceNb) {
-		/* ------------- */
-		/* - Inference - */
-		/* ------------- */
-		/* Pre-process and fill the input buffer */
-		// Fill input buffer with constant data.
-		for(uint32_t i = 0; i < buff_in_len; i++){
-			buffer_in[i] = val;
-		}
-		// Clean and invalidate MCU DCache and invalidate NPU cache.
-		mcu_cache_clean_invalidate_range(buffer_in, buffer_in + buff_in_len);
-		npu_cache_invalidate();
-		// Check that input buffer was properly assigned with "val".
-		printf("Buffer[1] = %d \n \r", buffer_in[1]);
-		printf("Buffer[1000] = %d \n \r", buffer_in[1000]);
-		printf("Buffer[10000] = %d \n \r", buffer_in[10000]);
-		//_pre_process(buffer_in);
-		/* Perform the inference */
-		LL_ATON_RT_Init_Network(&NN_Instance_Default); // Initialize network instance
-		do {
-			// Execute first/next epoch block
-			ll_aton_rt_ret = LL_ATON_RT_RunEpochBlock(&NN_Instance_Default);
-			// Wait for event if required
-			if (ll_aton_rt_ret == LL_ATON_RT_WFE) {
-				LL_ATON_OSAL_WFE();
-			}
-		} while (ll_aton_rt_ret != LL_ATON_RT_DONE);
-		// Post-process the output buffer
-		// Invalidate CPU cache if needed
-		// Convert int8 to float. Buffer is int8, but model's output is float.
-		uint8_t aux[4];
-		float_t *conver;
-		for(uint32_t i = 0; i < buff_out_len; i += 4){
-			aux[0] = buffer_out[i];
-			aux[1] = buffer_out[i+1];
-			aux[2] = buffer_out[i+2];
-			aux[3] = buffer_out[i+3];
-			conver = (float_t *)aux;
-			printf("Out %lu = %f \n \r", i, *conver);
-		}
-		//_post_process(buffer_out);
-		LL_ATON_RT_DeInit_Network(&NN_Instance_Default);
-		/* -------------------- */
-		/* - End of Inference - */
-		/* -------------------- */
-	}
-	LL_ATON_RT_RuntimeDeInit();
+    printf("\n\r=== SSD Inference Start ===\n\r");
+
+    LL_ATON_RT_RetValues_t ll_aton_rt_ret = LL_ATON_RT_DONE;
+    const LL_Buffer_InfoTypeDef *ibuffersInfos = NN_Interface_network_ssd.input_buffers_info();
+    const LL_Buffer_InfoTypeDef *obuffersInfos = NN_Interface_network_ssd.output_buffers_info();
+
+    uint8_t *buffer_in  = (uint8_t *)LL_Buffer_addr_start(&ibuffersInfos[0]);
+    uint8_t *buffer_out = (uint8_t *)LL_Buffer_addr_start(&obuffersInfos[0]);
+
+    // Print buffer info (aligned formatting)
+    printf("Input buffer:   offset start = %-8lu | offset end = %-8lu\n\r",
+           ibuffersInfos->offset_start, ibuffersInfos->offset_end);
+    printf("Output buffer:  offset start = %-8lu | offset end = %-8lu\n\r",
+           obuffersInfos->offset_start, obuffersInfos->offset_end);
+
+    buff_in_len  = ibuffersInfos->offset_end - ibuffersInfos->offset_start;
+    buff_out_len = obuffersInfos->offset_end - obuffersInfos->offset_start;
+
+    printf("Buffer sizes:   input = %-8lu | output = %-8lu\n\r",
+           buff_in_len, buff_out_len);
+
+    // Init runtime once
+    LL_ATON_RT_RuntimeInit();
+    printf("Runtime initialized.\n\r");
+
+    uint8_t val = 10;
+
+    // Run several inferences
+    for (int inferenceNb = 0; inferenceNb < 3; ++inferenceNb)
+    {
+        printf("\n\r[iter %d] === Inference Round ===\n\r", inferenceNb);
+
+        // Fill input buffer
+        printf("Filling input buffer with %d ...\n\r", val);
+        for (uint32_t i = 0; i < buff_in_len; i++) {
+            buffer_in[i] = val;
+        }
+
+        // Cache sync
+        mcu_cache_clean_invalidate_range(buffer_in, buffer_in + buff_in_len);
+        npu_cache_invalidate();
+
+        printf("Check sample input values:\n\r");
+        printf("  In[1] = %-4d | In[1000] = %-4d | In[10000] = %-4d\n\r",
+               buffer_in[1], buffer_in[1000], buffer_in[10000]);
+
+        // Init network
+        LL_ATON_RT_Init_Network(&NN_Instance_network_ssd);
+        printf("Network initialized.\n\r");
+
+        // Run inference
+        uint32_t safety_cnt = 0;
+        do {
+            ll_aton_rt_ret = LL_ATON_RT_RunEpochBlock(&NN_Instance_network_ssd);
+            if (ll_aton_rt_ret == LL_ATON_RT_WFE) {
+                LL_ATON_OSAL_WFE();
+            }
+            if (++safety_cnt > 300000) {
+                printf("⚠️  RunEpochBlock timeout.\n\r");
+                break;
+            }
+        } while (ll_aton_rt_ret != LL_ATON_RT_DONE);
+
+        printf("RunEpochBlock return = %d\n\r", ll_aton_rt_ret);
+
+        // Debug output: int8
+        printf("Output [0..15] (int8): ");
+        for (uint32_t i = 0; i < 16 && i < buff_out_len; i++) {
+            printf("%4d ", (int8_t)buffer_out[i]);
+        }
+        printf("\n\r");
+
+        // Try to interpret as float32 if length multiple of 4
+        if ((buff_out_len % 4) == 0) {
+            float f;
+            printf("Output [0..7] (float32 try): ");
+            for (uint32_t i = 0; i < 8 && (i * 4 + 3) < buff_out_len; i++) {
+                memcpy(&f, &buffer_out[i * 4], sizeof(float));
+                printf("%8.6f ", f);
+            }
+            printf("\n\r");
+        }
+
+        LL_ATON_RT_DeInit_Network(&NN_Instance_network_ssd);
+    }
+
+    // Cleanup runtime
+    LL_ATON_RT_RuntimeDeInit();
+    printf("\n\r=== SSD Inference End ===\n\r");
     /* USER CODE END 6 */
 }
-//void MX_X_CUBE_AI_Process(void)
-//{
-//    /* USER CODE BEGIN 6 */
-//	LL_ATON_RT_RetValues_t ll_aton_rt_ret = LL_ATON_RT_DONE;
-//	const LL_Buffer_InfoTypeDef * ibuffersInfos = NN_Interface_Default.input_buffers_info();
-//	const LL_Buffer_InfoTypeDef * obuffersInfos = NN_Interface_Default.output_buffers_info();
-//	buffer_in = (uint8_t *)LL_Buffer_addr_start(&ibuffersInfos[0]);
-//	buffer_out = (uint8_t *)LL_Buffer_addr_start(&obuffersInfos[0]);
-//	// Printing buffer start and end addresses.
-//	printf("Input buffer: offset start = %lu, \n \r offset end = %lu \n \r",ibuffersInfos->offset_start,ibuffersInfos->offset_end);
-//	printf("Output buffer: offset start = %lu, \n \r offset end = %lu \n \r",obuffersInfos->offset_start,obuffersInfos->offset_end);
-//	// Getting buffer size and printing it.
-//	buff_in_len = ibuffersInfos->offset_end - ibuffersInfos->offset_start;
-//	buff_out_len = obuffersInfos->offset_end - obuffersInfos->offset_start;
-//	printf("Buffer input size = %lu \n\r Buffer output size = %lu \n\r", buff_in_len, buff_out_len);
-//	uint8_t val = 10;
-//	LL_ATON_RT_RuntimeInit();
-//	// Run 10 inferences
-//	for (int inferenceNb = 0; inferenceNb < 10; ++inferenceNb) {
-//		/* ------------- */
-//		/* - Inference - */
-//		/* ------------- */
-//		/* Pre-process and fill the input buffer */
-//		// Fill input buffer with constant data.
-//		for(uint32_t i = 0; i < buff_in_len; i++){
-//			buffer_in[i] = val;
-//		}
-//		// Clean and invalidate MCU DCache and invalidate NPU cache.
-//		mcu_cache_clean_invalidate_range(buffer_in, buffer_in + buff_in_len);
-//		npu_cache_invalidate();
-//		// Check that input buffer was properly assigned with "val".
-//		printf("Buffer[1] = %d \n \r", buffer_in[1]);
-//		printf("Buffer[1000] = %d \n \r", buffer_in[1000]);
-//		printf("Buffer[10000] = %d \n \r", buffer_in[10000]);
-//		//_pre_process(buffer_in);
-//		/* Perform the inference */
-//		LL_ATON_RT_Init_Network(&NN_Instance_Default); // Initialize network instance
-//		do {
-//			// Execute first/next epoch block
-//			ll_aton_rt_ret = LL_ATON_RT_RunEpochBlock(&NN_Instance_Default);
-//			// Wait for event if required
-//			if (ll_aton_rt_ret == LL_ATON_RT_WFE) {
-//				LL_ATON_OSAL_WFE();
-//			}
-//		} while (ll_aton_rt_ret != LL_ATON_RT_DONE);
-//		// Post-process the output buffer
-//		// Invalidate CPU cache if needed
-//		// Convert int8 to float. Buffer is int8, but model's output is float.
-//		uint8_t aux[4];
-//		float_t *conver;
-//		for(uint32_t i = 0; i < buff_out_len; i += 4){
-//			aux[0] = buffer_out[i];
-//			aux[1] = buffer_out[i+1];
-//			aux[2] = buffer_out[i+2];
-//			aux[3] = buffer_out[i+3];
-//			conver = (float_t *)aux;
-//			printf("Out %lu = %f \n \r", i, *conver);
-//		}
-//		//_post_process(buffer_out);
-//		LL_ATON_RT_DeInit_Network(&NN_Instance_Default);
-//		/* -------------------- */
-//		/* - End of Inference - */
-//		/* -------------------- */
-//	}
-//	LL_ATON_RT_RuntimeDeInit();
-//    /* USER CODE END 6 */
-//}
+
+
+
 #ifdef __cplusplus
 }
 #endif
