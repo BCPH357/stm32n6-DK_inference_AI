@@ -2,7 +2,7 @@
   ******************************************************************************
   * @file    network_zerodce.h
   * @author  STEdgeAI
-  * @date    2025-11-06 21:56:28
+  * @date    2025-11-12 02:02:12
   * @brief   Minimal description of the generated c-implemention of the network
   ******************************************************************************
   * @attention

@@ -28,18 +28,18 @@
  *
  * Command Line options:
  * --load-mdesc-file = "C:/Users/user/STM32Cube/Repository/Packs/STMicroelectronics/X-CUBE-AI/10.2.0/Utilities/configs/stm32n6"
- * --load-mpool-file = "C:/Users/user/STM32Cube/Repository/Packs/STMicroelectronics/X-CUBE-AI/10.2.0/scripts/N6_scripts/my_mpools/stm32n6_n6-allmems-O3"
+ * --load-mpool-file = "C:/Users/user/STM32Cube/Repository/Packs/STMicroelectronics/X-CUBE-AI/10.2.0/scripts/N6_scripts/my_mpools/stm32n6"
  * --cache-maintenance = true
  * --enable-virtual-mem-pools = true
  * --native-float = true
  * --json-quant-file = "C:/Users/user/.stm32cubemx/network_zerodce_output/zerodce_int8_192_OE_3_3_0_Q.json"
- * --optimization = 3
+ * --optimization = 1
  * --Os = true
  * --Omax-ca-pipe = 4
  * --Ocache-opt = true
  * --output-info-file = "c_info"
  * --onnx-input = "C:/Users/user/.stm32cubemx/network_zerodce_output/zerodce_int8_192_OE_3_3_0.onnx"
- * --out-dir-prefix = "C:/Users/user/AppData/Local/Temp/mxAI_workspace2377931895190015775669502351755572/neural_art__network_zerodce/"
+ * --out-dir-prefix = "C:/Users/user/AppData/Local/Temp/mxAI_workspace36570662420014487767503185534128/neural_art__network_zerodce/"
  * --network-name = "network_zerodce"
  * --all-buffers-info = true
  * --mvei = true
@@ -66,7 +66,7 @@
 /* global pool 7 is 9.00 MB */
 /* index=7 file postfix=xSPI1 name=hyperRAM offset=0x90000000  absolute_mode size=33554424 READ_WRITE THROUGHPUT=MID LATENCY=HIGH byte width=2 freq ratio=5 burst max length=MAXINT burst penalty=0 pipelined=ON cacheable=ON read_power=380 write_power=340 use4initializers=YES score=82  */
 /* global pool 8 is 78.75 KB */
-/* index=8 file postfix=xSPI2 name=octoFlash offset=0x71000000  absolute_mode size=524280 READ_ONLY THROUGHPUT=MID LATENCY=HIGH byte width=1 freq ratio=6 burst max length=MAXINT burst penalty=0 pipelined=ON cacheable=ON read_power=110 write_power=400 use4initializers=YES score=50  */
+/* index=8 file postfix=xSPI2 name=octoFlash offset=0x71000000  absolute_mode size=117440504 READ_ONLY THROUGHPUT=MID LATENCY=HIGH byte width=1 freq ratio=6 burst max length=MAXINT burst penalty=0 pipelined=ON cacheable=ON read_power=110 write_power=400 use4initializers=YES score=50  */
 /* global pool 1 is 432.00 KB */
 /* index=1 file postfix=AXISRAM5 name=npuRAM5 offset=0x342e0000  absolute_mode size=458752 READ_WRITE THROUGHPUT=HIGH LATENCY=LOW byte width=8 freq ratio=1.25 burst max length=MAXINT burst penalty=0 pipelined=ON cacheable=OFF read_power=18.531 write_power=16.201 use4initializers=NO score=94  */
 /* global pool 2 is 432.00 KB */
@@ -774,7 +774,7 @@ static void LL_ATON_Start_EpochBlock_3(const void *epoch_block)
     .C_scalar = (short)0,
     .A_vector = {0},
     .B_vector = {0},
-    .C_vector = {((unsigned char *)(ATON_LIB_PHYSICAL_TO_VIRTUAL_ADDR(0x71000000UL + 79200))) /* Equivalent hex address = 0x71013560UL */},
+    .C_vector = {((unsigned char *)(ATON_LIB_PHYSICAL_TO_VIRTUAL_ADDR(0x71000000UL + 79584))) /* Equivalent hex address = 0x710136e0UL */},
     .vec_precision = {16, 16, 32},
   };
 
@@ -1335,7 +1335,7 @@ static void LL_ATON_Start_EpochBlock_4(const void *epoch_block)
     .C_scalar = (short)0,
     .A_vector = {0},
     .B_vector = {0},
-    .C_vector = {((unsigned char *)(ATON_LIB_PHYSICAL_TO_VIRTUAL_ADDR(0x71000000UL + 79328))) /* Equivalent hex address = 0x710135e0UL */},
+    .C_vector = {((unsigned char *)(ATON_LIB_PHYSICAL_TO_VIRTUAL_ADDR(0x71000000UL + 79712))) /* Equivalent hex address = 0x71013760UL */},
     .vec_precision = {16, 16, 32},
   };
 
@@ -2020,7 +2020,7 @@ static void LL_ATON_Start_EpochBlock_5(const void *epoch_block)
     .C_scalar = (short)0,
     .A_vector = {0},
     .B_vector = {0},
-    .C_vector = {((unsigned char *)(ATON_LIB_PHYSICAL_TO_VIRTUAL_ADDR(0x71000000UL + 79456))) /* Equivalent hex address = 0x71013660UL */},
+    .C_vector = {((unsigned char *)(ATON_LIB_PHYSICAL_TO_VIRTUAL_ADDR(0x71000000UL + 79840))) /* Equivalent hex address = 0x710137e0UL */},
     .vec_precision = {16, 16, 32},
   };
 
@@ -2712,7 +2712,7 @@ static void LL_ATON_Start_EpochBlock_6(const void *epoch_block)
     .C_scalar = (short)0,
     .A_vector = {0},
     .B_vector = {0},
-    .C_vector = {((unsigned char *)(ATON_LIB_PHYSICAL_TO_VIRTUAL_ADDR(0x71000000UL + 79584))) /* Equivalent hex address = 0x710136e0UL */},
+    .C_vector = {((unsigned char *)(ATON_LIB_PHYSICAL_TO_VIRTUAL_ADDR(0x71000000UL + 79200))) /* Equivalent hex address = 0x71013560UL */},
     .vec_precision = {16, 16, 32},
   };
 
@@ -3607,7 +3607,7 @@ static void LL_ATON_Start_EpochBlock_9(const void *epoch_block)
     .C_scalar = (short)0,
     .A_vector = {0},
     .B_vector = {0},
-    .C_vector = {((unsigned char *)(ATON_LIB_PHYSICAL_TO_VIRTUAL_ADDR(0x71000000UL + 79712))) /* Equivalent hex address = 0x71013760UL */},
+    .C_vector = {((unsigned char *)(ATON_LIB_PHYSICAL_TO_VIRTUAL_ADDR(0x71000000UL + 79328))) /* Equivalent hex address = 0x710135e0UL */},
     .vec_precision = {16, 16, 32},
   };
 
@@ -4569,7 +4569,7 @@ static void LL_ATON_Start_EpochBlock_12(const void *epoch_block)
     .C_scalar = (short)0,
     .A_vector = {0},
     .B_vector = {0},
-    .C_vector = {((unsigned char *)(ATON_LIB_PHYSICAL_TO_VIRTUAL_ADDR(0x71000000UL + 79840))) /* Equivalent hex address = 0x710137e0UL */},
+    .C_vector = {((unsigned char *)(ATON_LIB_PHYSICAL_TO_VIRTUAL_ADDR(0x71000000UL + 79456))) /* Equivalent hex address = 0x71013660UL */},
     .vec_precision = {16, 16, 32},
   };
 
@@ -14105,11 +14105,11 @@ const LL_Buffer_InfoTypeDef *LL_ATON_Input_Buffers_Info_network_zerodce(void)
   static const LL_Buffer_InfoTypeDef buff_info[] = {
     {
       .name = "Input_0_out_0",
-      .addr_base = {(unsigned char *)(0x342e0000UL) /* Equivalent hex address = 0x342e0000UL */},
+      .addr_base = {(unsigned char *)(0x34270000UL) /* USER BUFFER - AXISRAM4 */},
       .offset_start = 221184,
       .offset_end = 331776,
       .offset_limit = 331840,
-      .is_user_allocated = 0,
+      .is_user_allocated = 1,
       .is_param = 0,
       .epoch = 0,
       .batch = 1,
@@ -14344,9 +14344,9 @@ const LL_Buffer_InfoTypeDef *LL_ATON_Input_Buffers_Info_network_zerodce(void)
     {
       .name = "Conv2D_8_off_bias_8",
       .addr_base = {(unsigned char *)(0x71000000UL) /* Equivalent hex address = 0x71000000UL */},
-      .offset_start = 79200,
-      .offset_end = 79328,
-      .offset_limit = 79392,
+      .offset_start = 79584,
+      .offset_end = 79712,
+      .offset_limit = 79776,
       .is_user_allocated = 0,
       .is_param = 1,
       .epoch = 0,
@@ -14410,9 +14410,9 @@ const LL_Buffer_InfoTypeDef *LL_ATON_Input_Buffers_Info_network_zerodce(void)
     {
       .name = "Conv2D_13_off_bias_17",
       .addr_base = {(unsigned char *)(0x71000000UL) /* Equivalent hex address = 0x71000000UL */},
-      .offset_start = 79328,
-      .offset_end = 79456,
-      .offset_limit = 79520,
+      .offset_start = 79712,
+      .offset_end = 79840,
+      .offset_limit = 79904,
       .is_user_allocated = 0,
       .is_param = 1,
       .epoch = 0,
@@ -14476,9 +14476,9 @@ const LL_Buffer_InfoTypeDef *LL_ATON_Input_Buffers_Info_network_zerodce(void)
     {
       .name = "Conv2D_18_off_bias_26",
       .addr_base = {(unsigned char *)(0x71000000UL) /* Equivalent hex address = 0x71000000UL */},
-      .offset_start = 79456,
-      .offset_end = 79584,
-      .offset_limit = 79648,
+      .offset_start = 79840,
+      .offset_end = 79968,
+      .offset_limit = 80032,
       .is_user_allocated = 0,
       .is_param = 1,
       .epoch = 0,
@@ -14542,9 +14542,9 @@ const LL_Buffer_InfoTypeDef *LL_ATON_Input_Buffers_Info_network_zerodce(void)
     {
       .name = "Conv2D_23_off_bias_35",
       .addr_base = {(unsigned char *)(0x71000000UL) /* Equivalent hex address = 0x71000000UL */},
-      .offset_start = 79584,
-      .offset_end = 79712,
-      .offset_limit = 79776,
+      .offset_start = 79200,
+      .offset_end = 79328,
+      .offset_limit = 79392,
       .is_user_allocated = 0,
       .is_param = 1,
       .epoch = 0,
@@ -14608,9 +14608,9 @@ const LL_Buffer_InfoTypeDef *LL_ATON_Input_Buffers_Info_network_zerodce(void)
     {
       .name = "Conv2D_29_off_bias_44",
       .addr_base = {(unsigned char *)(0x71000000UL) /* Equivalent hex address = 0x71000000UL */},
-      .offset_start = 79712,
-      .offset_end = 79840,
-      .offset_limit = 79904,
+      .offset_start = 79328,
+      .offset_end = 79456,
+      .offset_limit = 79520,
       .is_user_allocated = 0,
       .is_param = 1,
       .epoch = 0,
@@ -14674,9 +14674,9 @@ const LL_Buffer_InfoTypeDef *LL_ATON_Input_Buffers_Info_network_zerodce(void)
     {
       .name = "Conv2D_35_off_bias_53",
       .addr_base = {(unsigned char *)(0x71000000UL) /* Equivalent hex address = 0x71000000UL */},
-      .offset_start = 79840,
-      .offset_end = 79968,
-      .offset_limit = 80032,
+      .offset_start = 79456,
+      .offset_end = 79584,
+      .offset_limit = 79648,
       .is_user_allocated = 0,
       .is_param = 1,
       .epoch = 0,
@@ -14845,11 +14845,11 @@ const LL_Buffer_InfoTypeDef *LL_ATON_Output_Buffers_Info_network_zerodce(void)
   static const LL_Buffer_InfoTypeDef buff_info[] = {
     {
       .name = "Transpose_123_out_0",
-      .addr_base = {(unsigned char *)(0x342e0000UL) /* Equivalent hex address = 0x342e0000UL */},
+      .addr_base = {(unsigned char *)(0x34350000UL) /* USER BUFFER - AXISRAM6 */},
       .offset_start = 0,
       .offset_end = 110592,
       .offset_limit = 110656,
-      .is_user_allocated = 0,
+      .is_user_allocated = 1,
       .is_param = 0,
       .epoch = 36,
       .batch = 1,
@@ -14869,11 +14869,11 @@ const LL_Buffer_InfoTypeDef *LL_ATON_Output_Buffers_Info_network_zerodce(void)
     },
     {
       .name = "Transpose_125_out_0",
-      .addr_base = {(unsigned char *)(0x34270000UL) /* Equivalent hex address = 0x34270000UL */},
+      .addr_base = {(unsigned char *)(0x3436B000UL) /* USER BUFFER - AXISRAM6 */},
       .offset_start = 221184,
       .offset_end = 331776,
       .offset_limit = 331840,
-      .is_user_allocated = 0,
+      .is_user_allocated = 1,
       .is_param = 0,
       .epoch = 25,
       .batch = 1,
@@ -14893,11 +14893,11 @@ const LL_Buffer_InfoTypeDef *LL_ATON_Output_Buffers_Info_network_zerodce(void)
     },
     {
       .name = "Transpose_128_out_0",
-      .addr_base = {(unsigned char *)(0x34100000UL) /* Equivalent hex address = 0x34100000UL */},
+      .addr_base = {(unsigned char *)(0x90000000UL) /* USER BUFFER - HyperRAM */},
       .offset_start = 0,
       .offset_end = 884736,
       .offset_limit = 884800,
-      .is_user_allocated = 0,
+      .is_user_allocated = 1,
       .is_param = 0,
       .epoch = 17,
       .batch = 1,

@@ -1,6 +1,6 @@
 ST Edge AI Core v2.2.0-20266 2adc00962
-Created date          : 2025-11-06 21:56:42
-Parameters            : generate --target stm32n6 --name network_zerodce -m D:/MIAT/my_dual_ai_inference/zerodce_int8_192.tflite --st-neural-art n6-allmems-O3@C:/Users/user/STM32Cube/Repository/Packs/STMicroelectronics/X-CUBE-AI/10.2.0/scripts/N6_scripts/user_neuralart.json --workspace C:/Users/user/AppData/Local/Temp/mxAI_workspace2377931895190015775669502351755572 --output C:/Users/user/.stm32cubemx/network_zerodce_output
+Created date          : 2025-11-12 02:02:23
+Parameters            : generate --target stm32n6 --name network_zerodce -m D:/MIAT/my_dual_ai_inference/zerodce_int8_192.tflite --st-neural-art n6-allmems-O1@C:/Users/user/STM32Cube/Repository/Packs/STMicroelectronics/X-CUBE-AI/10.2.0/scripts/N6_scripts/user_neuralart.json --workspace C:/Users/user/AppData/Local/Temp/mxAI_workspace36570662420014487767503185534128 --output C:/Users/user/.stm32cubemx/network_zerodce_output
 
 Model name - zerodce_int8_192
 ------ --------------------------- -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- --------------- ------------- ------------------------ 
@@ -170,7 +170,7 @@ model: macc=2,940,862,680 weights=80,096 activations=-- io=--
 Compilation details
 ------------------------------------------------------------------------------------
 Compiler version: 1.1.1-14
-Compiler arguments:  -i C:\Users\user\.stm32cubemx\network_zerodce_output\zerodce_int8_192_OE_3_3_0.onnx --json-quant-file C:\Users\user\.stm32cubemx\network_zerodce_output\zerodce_int8_192_OE_3_3_0_Q.json -g network_zerodce.c --load-mdesc C:\Users\user\STM32Cube\Repository\Packs\STMicroelectronics\X-CUBE-AI\10.2.0\Utilities\configs\stm32n6.mdesc --load-mpool C:\Users\user\STM32Cube\Repository\Packs\STMicroelectronics\X-CUBE-AI\10.2.0\scripts\N6_scripts\my_mpools\stm32n6_n6-allmems-O3.mpool --save-mpool-file C:\Users\user\AppData\Local\Temp\mxAI_workspace2377931895190015775669502351755572\neural_art__network_zerodce\stm32n6_n6-allmems-O3.mpool --out-dir-prefix C:\Users\user\AppData\Local\Temp\mxAI_workspace2377931895190015775669502351755572\neural_art__network_zerodce/ --Os --optimization 3 --all-buffers-info --mvei --cache-maintenance --Oauto-sched --native-float --enable-virtual-mem-pools --Omax-ca-pipe 4 --Ocache-opt --output-info-file c_info.json --network-name network_zerodce
+Compiler arguments:  -i C:\Users\user\.stm32cubemx\network_zerodce_output\zerodce_int8_192_OE_3_3_0.onnx --json-quant-file C:\Users\user\.stm32cubemx\network_zerodce_output\zerodce_int8_192_OE_3_3_0_Q.json -g network_zerodce.c --load-mdesc C:\Users\user\STM32Cube\Repository\Packs\STMicroelectronics\X-CUBE-AI\10.2.0\Utilities\configs\stm32n6.mdesc --load-mpool C:\Users\user\STM32Cube\Repository\Packs\STMicroelectronics\X-CUBE-AI\10.2.0\scripts\N6_scripts\my_mpools\stm32n6.mpool --save-mpool-file C:\Users\user\AppData\Local\Temp\mxAI_workspace36570662420014487767503185534128\neural_art__network_zerodce\stm32n6.mpool --out-dir-prefix C:\Users\user\AppData\Local\Temp\mxAI_workspace36570662420014487767503185534128\neural_art__network_zerodce/ --optimization 1 --all-buffers-info --mvei --cache-maintenance --Oauto-sched --native-float --enable-virtual-mem-pools --Omax-ca-pipe 4 --Ocache-opt --Os --output-info-file c_info.json --network-name network_zerodce
 ====================================================================================
 
 Memory usage information  (input/output buffers are included in activations)
@@ -182,7 +182,7 @@ Memory usage information  (input/output buffers are included in activations)
 	npuRAM4    [0x34270000 - 0x342E0000]:    432.000 kB /    448.000 kB  ( 96.43 % used) -- weights:          0  B (  0.00 % used)  activations:    432.000 kB ( 96.43 % used)
 	npuRAM5    [0x342E0000 - 0x34350000]:    432.000 kB /    448.000 kB  ( 96.43 % used) -- weights:          0  B (  0.00 % used)  activations:    432.000 kB ( 96.43 % used)
 	npuRAM6    [0x34350000 - 0x343C0000]:    324.000 kB /    448.000 kB  ( 72.32 % used) -- weights:          0  B (  0.00 % used)  activations:    324.000 kB ( 72.32 % used)
-	octoFlash  [0x71000000 - 0x71080000]:     78.751 kB /    512.000 kB  ( 15.38 % used) -- weights:     78.751 kB ( 15.38 % used)  activations:          0  B (  0.00 % used)
+	octoFlash  [0x71000000 - 0x78000000]:     78.751 kB /    112.000 MB  (  0.07 % used) -- weights:     78.751 kB (  0.07 % used)  activations:          0  B (  0.00 % used)
 	hyperRAM   [0x90000000 - 0x92000000]:      9.000 MB /     32.000 MB  ( 28.12 % used) -- weights:          0  B (  0.00 % used)  activations:      9.000 MB ( 28.12 % used)
 ---
 Total:                                            11.643 MB                                  -- weights:     78.751 kB                  activations:     11.566 MB                   
@@ -196,7 +196,7 @@ Used memory ranges
 	npuRAM4    [0x34270000 - 0x342E0000]: 0x34270000-0x342DC000
 	npuRAM5    [0x342E0000 - 0x34350000]: 0x342E0000-0x3434C000
 	npuRAM6    [0x34350000 - 0x343C0000]: 0x34350000-0x343A1000
-	octoFlash  [0x71000000 - 0x71080000]: 0x71000000-0x71013B10
+	octoFlash  [0x71000000 - 0x78000000]: 0x71000000-0x71013B10
 	hyperRAM   [0x90000000 - 0x92000000]: 0x90000000-0x90900000
 ====================================================================================
 

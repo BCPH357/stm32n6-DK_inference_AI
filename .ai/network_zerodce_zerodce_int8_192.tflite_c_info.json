@@ -3101,7 +3101,7 @@
       "mpool_id": 9,
       "name": "Conv2D_8_off_bias_8",
       "nbits": 32,
-      "offset_start": 79200,
+      "offset_start": 79584,
       "qmn": {
         "m": 11,
         "n": 20,
@@ -3198,7 +3198,7 @@
       "mpool_id": 9,
       "name": "Conv2D_13_off_bias_17",
       "nbits": 32,
-      "offset_start": 79328,
+      "offset_start": 79712,
       "qmn": {
         "m": 11,
         "n": 20,
@@ -3295,7 +3295,7 @@
       "mpool_id": 9,
       "name": "Conv2D_18_off_bias_26",
       "nbits": 32,
-      "offset_start": 79456,
+      "offset_start": 79840,
       "qmn": {
         "m": 11,
         "n": 20,
@@ -3392,7 +3392,7 @@
       "mpool_id": 9,
       "name": "Conv2D_23_off_bias_35",
       "nbits": 32,
-      "offset_start": 79584,
+      "offset_start": 79200,
       "qmn": {
         "m": 11,
         "n": 20,
@@ -3489,7 +3489,7 @@
       "mpool_id": 9,
       "name": "Conv2D_29_off_bias_44",
       "nbits": 32,
-      "offset_start": 79712,
+      "offset_start": 79328,
       "qmn": {
         "m": 11,
         "n": 20,
@@ -3586,7 +3586,7 @@
       "mpool_id": 9,
       "name": "Conv2D_35_off_bias_53",
       "nbits": 32,
-      "offset_start": 79840,
+      "offset_start": 79456,
       "qmn": {
         "m": 11,
         "n": 20,
@@ -4083,7 +4083,7 @@
   "ec_blobs_info": [],
   "environment": {
     "generated_model": {
-      "generated_time": "2025-11-06T13:56:28.156403800+0000",
+      "generated_time": "2025-11-11T19:11:10.385159900+0000",
       "model_files": [
         {
           "name": "network_zerodce.c",
@@ -4131,12 +4131,12 @@
       "size": 0,
       "type": ""
     },
-    "network_signature": "0x4ab45649b02556c1",
+    "network_signature": "0x24a36f6803ecfc96",
     "target": "",
     "test_name": "",
     "tools": [
       {
-        "arguments": "generate --target stm32n6 --name network_zerodce -m D:/MIAT/my_dual_ai_inference/zerodce_int8_192.tflite --st-neural-art n6-allmems-O3@C:/Users/user/STM32Cube/Repository/Packs/STMicroelectronics/X-CUBE-AI/10.2.0/scripts/N6_scripts/user_neuralart.json --workspace C:/Users/user/AppData/Local/Temp/mxAI_workspace2377931895190015775669502351755572 --output C:/Users/user/.stm32cubemx/network_zerodce_output",
+        "arguments": "analyze --target stm32n6 --name network_zerodce -m D:/MIAT/my_dual_ai_inference/zerodce_int8_192.tflite --st-neural-art n6-allmems-O2@C:/Users/user/STM32Cube/Repository/Packs/STMicroelectronics/X-CUBE-AI/10.2.0/scripts/N6_scripts/user_neuralart.json --workspace C:/Users/user/AppData/Local/Temp/mxAI_workspace441820244290014519248076783065553 --output C:/Users/user/.stm32cubemx/network_zerodce_output",
         "environment": [
           "STATS_TYPE=X-CUBE-AI"
         ],
@@ -4157,10 +4157,10 @@
         "version": "2.2.0-20266 2adc00962"
       },
       {
-        "arguments": " -i C:\\Users\\user\\.stm32cubemx\\network_zerodce_output\\zerodce_int8_192_OE_3_3_0.onnx --json-quant-file C:\\Users\\user\\.stm32cubemx\\network_zerodce_output\\zerodce_int8_192_OE_3_3_0_Q.json -g network_zerodce.c --load-mdesc C:\\Users\\user\\STM32Cube\\Repository\\Packs\\STMicroelectronics\\X-CUBE-AI\\10.2.0\\Utilities\\configs\\stm32n6.mdesc --load-mpool C:\\Users\\user\\STM32Cube\\Repository\\Packs\\STMicroelectronics\\X-CUBE-AI\\10.2.0\\scripts\\N6_scripts\\my_mpools\\stm32n6_n6-allmems-O3.mpool --save-mpool-file C:\\Users\\user\\AppData\\Local\\Temp\\mxAI_workspace2377931895190015775669502351755572\\neural_art__network_zerodce\\stm32n6_n6-allmems-O3.mpool --out-dir-prefix C:\\Users\\user\\AppData\\Local\\Temp\\mxAI_workspace2377931895190015775669502351755572\\neural_art__network_zerodce/ --Os --optimization 3 --all-buffers-info --mvei --cache-maintenance --Oauto-sched --native-float --enable-virtual-mem-pools --Omax-ca-pipe 4 --Ocache-opt --output-info-file c_info.json --network-name network_zerodce",
+        "arguments": " -i C:\\Users\\user\\.stm32cubemx\\network_zerodce_output\\zerodce_int8_192_OE_3_3_0.onnx --json-quant-file C:\\Users\\user\\.stm32cubemx\\network_zerodce_output\\zerodce_int8_192_OE_3_3_0_Q.json -g network_zerodce.c --load-mdesc C:\\Users\\user\\STM32Cube\\Repository\\Packs\\STMicroelectronics\\X-CUBE-AI\\10.2.0\\Utilities\\configs\\stm32n6.mdesc --load-mpool C:\\Users\\user\\STM32Cube\\Repository\\Packs\\STMicroelectronics\\X-CUBE-AI\\10.2.0\\scripts\\N6_scripts\\my_mpools\\stm32n6.mpool --save-mpool-file C:\\Users\\user\\AppData\\Local\\Temp\\mxAI_workspace441820244290014519248076783065553\\neural_art__network_zerodce\\stm32n6.mpool --out-dir-prefix C:\\Users\\user\\AppData\\Local\\Temp\\mxAI_workspace441820244290014519248076783065553\\neural_art__network_zerodce/ --optimization 2 --all-buffers-info --mvei --cache-maintenance --Oauto-sched --native-float --enable-virtual-mem-pools --Omax-ca-pipe 4 --Ocache-opt --Os --output-info-file c_info.json --network-name network_zerodce",
         "environment": [],
         "input_model": {
-          "generated_time": "2025-11-06T21:56:28+0800",
+          "generated_time": "2025-11-12T03:11:10+0800",
           "model_files": [
             {
               "name": "zerodce_int8_192_OE_3_3_0.onnx",
@@ -15043,7 +15043,7 @@
       "persistent": true,
       "pipelined": "PIPELINED_ON",
       "rights": "ACC_READ",
-      "size_bytes": 524288,
+      "size_bytes": 117440512,
       "subpools": [],
       "used_size_bytes": 80641,
       "user_allocated": false

@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python fix_buffer_user_allocated.py:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

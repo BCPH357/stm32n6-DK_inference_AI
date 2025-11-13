@@ -42,16 +42,58 @@
 #include <stdio.h>
 #include <inttypes.h>
 #include <string.h>
+#include <stdbool.h>
 
 #include "app_x-cube-ai.h"
 #include "main.h"
 
 /* USER CODE BEGIN includes */
+#include "network_zerodce.h"
+#include "npu_cache.h"
+#include "mcu_cache.h"
+
+/* ========================================================================== */
+/* USER ALLOCATED BUFFERS - Manual Memory Management for Zero-DCE           */
+/* ========================================================================== */
+
+/* Strategy: Place input and output buffers in separate, non-overlapping
+ * memory regions to avoid X-CUBE-AI's aggressive buffer reuse issues.
+ *
+ * Memory Map:
+ *   AXISRAM4 (0x34270000 - 0x342DFFFF):  448 KB -> Input buffer
+ *   AXISRAM6 (0x34350000 - 0x343BFFFF):  448 KB -> Output buffer
+ */
+
+// Input buffer: 192x192x3 = 110,592 bytes (int8)
+// Place in AXISRAM4 at a fixed address
+#define USER_INPUT_BUFFER_ADDR   0x34270000UL
+#define USER_INPUT_BUFFER_SIZE   110592
+
+// Output buffer 1: 192x192x3 = 110,592 bytes (int8) - Transpose_123_out_0 (enhanced image)
+// Place in AXISRAM6 at a fixed address
+#define USER_OUTPUT1_BUFFER_ADDR 0x34350000UL
+#define USER_OUTPUT1_BUFFER_SIZE 110592
+
+// Output buffer 2: 192x192x3 = 110,592 bytes (int8) - Transpose_125_out_0 (intermediate)
+#define USER_OUTPUT2_BUFFER_ADDR 0x3436B000UL  // After output1
+#define USER_OUTPUT2_BUFFER_SIZE 110592
+
+// Output buffer 3: 192x192x24 = 884,736 bytes (int8) - Transpose_128_out_0 (curves)
+// This is large, place in HyperRAM
+#define USER_OUTPUT3_BUFFER_ADDR 0x90000000UL  // HyperRAM start
+#define USER_OUTPUT3_BUFFER_SIZE 884736
+
+// Define pointers to fixed addresses (will not consume stack/heap)
+static int8_t * const user_input_buffer  = (int8_t*)USER_INPUT_BUFFER_ADDR;
+static int8_t * const user_output1_buffer = (int8_t*)USER_OUTPUT1_BUFFER_ADDR;
+static int8_t * const user_output2_buffer = (int8_t*)USER_OUTPUT2_BUFFER_ADDR;
+static int8_t * const user_output3_buffer = (int8_t*)USER_OUTPUT3_BUFFER_ADDR;
+
 /* USER CODE END includes */
 
 /* Entry points --------------------------------------------------------------*/
 
-LL_ATON_DECLARE_NAMED_NN_INSTANCE_AND_INTERFACE(network_ssd)
+LL_ATON_DECLARE_NAMED_NN_INSTANCE_AND_INTERFACE(network_zerodce)
 uint8_t *buffer_in;
 uint8_t *buffer_out;
 
@@ -112,9 +154,24 @@ void MX_X_CUBE_AI_Init(void)
     BSP_XSPI_NOR_Init(0,&xspiInit);
     BSP_XSPI_NOR_EnableMemoryMappedMode(0);
     MODIFY_REG(XSPI2->CR, XSPI_CR_NOPREF, HAL_XSPI_AUTOMATIC_PREFETCH_DISABLE);
-    BSP_XSPI_RAM_Init(0);
-    BSP_XSPI_RAM_EnableMemoryMappedMode(0);
+
+    /* Initialize HyperRAM (XSPI1) - APS256xx at 0x90000000 */
+    printf("Initializing HyperRAM...\r\n");
+    if (BSP_XSPI_RAM_Init(0) != BSP_ERROR_NONE)
+    {
+        printf("ERROR: HyperRAM initialization failed!\r\n");
+        Error_Handler();
+    }
+
+    if (BSP_XSPI_RAM_EnableMemoryMappedMode(0) != BSP_ERROR_NONE)
+    {
+        printf("ERROR: HyperRAM memory-mapped mode failed!\r\n");
+        Error_Handler();
+    }
+
     MODIFY_REG(XSPI1->CR, XSPI_CR_NOPREF, HAL_XSPI_AUTOMATIC_PREFETCH_DISABLE);
+    printf("HyperRAM initialized: 32MB at 0x90000000\r\n");
+
     set_clk_sleep_mode();
     __HAL_RCC_NPU_CLK_ENABLE();
     __HAL_RCC_NPU_FORCE_RESET();
@@ -123,116 +180,186 @@ void MX_X_CUBE_AI_Init(void)
     /* USER CODE BEGIN 5 */
     /* USER CODE END 5 */
 }
-
-static inline void cache_clean_range(void *addr, size_t size) {
-    // 你原本的：mcu_cache_clean_range(addr, size);
-    // 若沒有 clean_range 但有 clean_invalidate_range，可先用 clean_range 即可
-    mcu_cache_clean_range(addr, size);
-}
-static inline void cache_invalidate_range(void *addr, size_t size) {
-    // 你原本的：mcu_cache_invalidate_range(addr, size);
-    mcu_cache_invalidate_range(addr, size);
-}
-
-// Initialize the two following variables at the beginning of the file
 uint32_t buff_in_len, buff_out_len;
 
 void MX_X_CUBE_AI_Process(void)
 {
     /* USER CODE BEGIN 6 */
-    printf("\n\r=== SSD Inference Start ===\n\r");
+    printf("\r\n");
+    printf("================================================================================\r\n");
+    printf("=== Zero-DCE Inference (User Allocated Buffers - Fixed Addresses) ===\r\n");
+    printf("================================================================================\r\n\r\n");
 
-    LL_ATON_RT_RetValues_t ll_aton_rt_ret = LL_ATON_RT_DONE;
-    const LL_Buffer_InfoTypeDef *ibuffersInfos = NN_Interface_network_ssd.input_buffers_info();
-    const LL_Buffer_InfoTypeDef *obuffersInfos = NN_Interface_network_ssd.output_buffers_info();
+    /* Use manually allocated buffers instead of auto-generated ones */
+    uint8_t *buffer_in  = (uint8_t *)user_input_buffer;
+    uint8_t *buffer_out = (uint8_t *)user_output1_buffer;
 
-    uint8_t *buffer_in  = (uint8_t *)LL_Buffer_addr_start(&ibuffersInfos[0]);
-    uint8_t *buffer_out = (uint8_t *)LL_Buffer_addr_start(&obuffersInfos[0]);
+    /* Print buffer allocation info */
+    printf("[User Buffer Allocation - Fixed Address Mode]\r\n");
+    printf("  Input  buffer = %p (AXISRAM4) | size = %u bytes\r\n",
+           (void*)buffer_in, USER_INPUT_BUFFER_SIZE);
+    printf("  Output buffer1 = %p (AXISRAM6) | size = %u bytes\r\n",
+           (void*)buffer_out, USER_OUTPUT1_BUFFER_SIZE);
+    printf("  Output buffer2 = %p (AXISRAM6) | size = %u bytes\r\n",
+           (void*)user_output2_buffer, USER_OUTPUT2_BUFFER_SIZE);
+    printf("  Output buffer3 = %p (HyperRAM) | size = %u bytes\r\n",
+           (void*)user_output3_buffer, USER_OUTPUT3_BUFFER_SIZE);
 
-    // Print buffer info (aligned formatting)
-    printf("Input buffer:   offset start = %-8lu | offset end = %-8lu\n\r",
-           ibuffersInfos->offset_start, ibuffersInfos->offset_end);
-    printf("Output buffer:  offset start = %-8lu | offset end = %-8lu\n\r",
-           obuffersInfos->offset_start, obuffersInfos->offset_end);
+    /* Verify buffers are in expected memory regions */
+    uintptr_t input_addr = (uintptr_t)buffer_in;
+    uintptr_t output_addr = (uintptr_t)buffer_out;
 
-    buff_in_len  = ibuffersInfos->offset_end - ibuffersInfos->offset_start;
-    buff_out_len = obuffersInfos->offset_end - obuffersInfos->offset_start;
+    if (input_addr >= 0x34270000 && input_addr < 0x342E0000) {
+        printf("  [OK] Input buffer is in AXISRAM4\r\n");
+    } else {
+        printf("  [WARNING] Input buffer NOT in AXISRAM4! Addr = 0x%08lX\r\n", (unsigned long)input_addr);
+    }
 
-    printf("Buffer sizes:   input = %-8lu | output = %-8lu\n\r",
-           buff_in_len, buff_out_len);
+    if (output_addr >= 0x34350000 && output_addr < 0x343C0000) {
+        printf("  [OK] Output buffer is in AXISRAM6\r\n");
+    } else {
+        printf("  [WARNING] Output buffer NOT in AXISRAM6! Addr = 0x%08lX\r\n", (unsigned long)output_addr);
+    }
 
-    // Init runtime once
+    long buffer_distance = (long)(output_addr - input_addr);
+    printf("  Buffer distance = %ld bytes (0x%lX)\r\n",
+           buffer_distance, (unsigned long)buffer_distance);
+
+    if (buffer_distance > 0) {
+        printf("  [OK] Buffers are independent - no overlap\r\n");
+    } else {
+        printf("  [WARNING] Buffer addresses seem wrong!\r\n");
+    }
+    printf("--------------------------------------------------------------------------------\r\n\r\n");
+
+    /* === Buffer size info === */
+    buff_in_len  = USER_INPUT_BUFFER_SIZE;
+    buff_out_len = USER_OUTPUT1_BUFFER_SIZE;
+
+    printf("Buffer sizes:   input = %lu | output[0] = %lu\r\n",
+           (unsigned long)buff_in_len, (unsigned long)buff_out_len);
+
+    /* === Initialize runtime === */
+    printf("Initializing Neural-ART runtime...\r\n");
     LL_ATON_RT_RuntimeInit();
-    printf("Runtime initialized.\n\r");
+    printf("Runtime initialized.\r\n\r\n");
 
     uint8_t val = 10;
 
-    // Run several inferences
     for (int inferenceNb = 0; inferenceNb < 3; ++inferenceNb)
     {
-        printf("\n\r[iter %d] === Inference Round ===\n\r", inferenceNb);
+        printf("\r\n>>> [Iteration %d] Starting Inference...\r\n\r\n", inferenceNb);
 
-        // Fill input buffer
-        printf("Filling input buffer with %d ...\n\r", val);
-        for (uint32_t i = 0; i < buff_in_len; i++) {
-            buffer_in[i] = val;
-        }
+        /* Step 1: Fill input buffer */
+        printf("[Step 1] Filling input buffer with value %d...\r\n", val);
+        memset(buffer_in, val, buff_in_len);
 
-        // Cache sync
-        mcu_cache_clean_invalidate_range(buffer_in, buffer_in + buff_in_len);
+        /* Step 2: Clear output buffers */
+        printf("[Step 2] Clearing output buffers...\r\n");
+        memset(buffer_out, 0, buff_out_len);
+        memset(user_output2_buffer, 0, USER_OUTPUT2_BUFFER_SIZE);
+        memset(user_output3_buffer, 0, USER_OUTPUT3_BUFFER_SIZE);
+
+        /* Step 3: Verify input data */
+        printf("[Step 3] Verifying input data:\r\n");
+        printf("  In[0]     = %4d\r\n", ((int8_t*)buffer_in)[0]);
+        printf("  In[1000]  = %4d\r\n", ((int8_t*)buffer_in)[1000]);
+        printf("  In[10000] = %4d\r\n", ((int8_t*)buffer_in)[10000]);
+        printf("  In[55295] = %4d (middle)\r\n", ((int8_t*)buffer_in)[55295]);
+        printf("  In[110591]= %4d (last)\r\n", ((int8_t*)buffer_in)[110591]);
+
+        /* Step 4: Cache sync - CRITICAL for DMA operations */
+        printf("[Step 4] Synchronizing caches...\r\n");
+        mcu_cache_clean_invalidate_range((uintptr_t)buffer_in, (uintptr_t)(buffer_in + buff_in_len));
+        mcu_cache_clean_invalidate_range((uintptr_t)buffer_out, (uintptr_t)(buffer_out + buff_out_len));
+        mcu_cache_clean_invalidate_range((uintptr_t)user_output2_buffer, (uintptr_t)(user_output2_buffer + USER_OUTPUT2_BUFFER_SIZE));
+        mcu_cache_clean_invalidate_range((uintptr_t)user_output3_buffer, (uintptr_t)(user_output3_buffer + USER_OUTPUT3_BUFFER_SIZE));
         npu_cache_invalidate();
+        printf("  Cache synchronized.\r\n");
 
-        printf("Check sample input values:\n\r");
-        printf("  In[1] = %-4d | In[1000] = %-4d | In[10000] = %-4d\n\r",
-               buffer_in[1], buffer_in[1000], buffer_in[10000]);
+        /* Step 5: Init network */
+        printf("[Step 5] Initializing network...\r\n");
+        LL_ATON_RT_Init_Network(&NN_Instance_network_zerodce);
+        printf("  Network initialized successfully.\r\n");
 
-        // Init network
-        LL_ATON_RT_Init_Network(&NN_Instance_network_ssd);
-        printf("Network initialized.\n\r");
+        /* Step 6: Run inference */
+        printf("[Step 6] Running inference...\r\n");
+        LL_ATON_RT_RetValues_t ll_aton_rt_ret;
+        uint32_t epoch_count = 0;
+        const uint32_t max_epochs = 100;  // Safety limit
 
-        // Run inference
-        uint32_t safety_cnt = 0;
+        printf("  Enum values: LL_ATON_RT_DONE=%d, LL_ATON_RT_WFE=%d\r\n",
+               LL_ATON_RT_DONE, LL_ATON_RT_WFE);
+
         do {
-            ll_aton_rt_ret = LL_ATON_RT_RunEpochBlock(&NN_Instance_network_ssd);
-            if (ll_aton_rt_ret == LL_ATON_RT_WFE) {
-                LL_ATON_OSAL_WFE();
+            ll_aton_rt_ret = LL_ATON_RT_RunEpochBlock(&NN_Instance_network_zerodce);
+
+            if (ll_aton_rt_ret == 0) {
+                printf("    [ERROR] RunEpochBlock returned 0 at epoch %lu\r\n", (unsigned long)epoch_count);
+                printf("    This indicates initialization or validation failure.\r\n");
+                printf("    CRITICAL: NPU may still be rejecting buffer configuration!\r\n");
+                break;
+            } else if (ll_aton_rt_ret == LL_ATON_RT_WFE) {
+                if (epoch_count % 10 == 0 || epoch_count < 5) {
+                    printf("    [Epoch %lu] ret=%d (WFE - Work For Epoch)\r\n",
+                           (unsigned long)epoch_count, ll_aton_rt_ret);
+                }
+            } else if (ll_aton_rt_ret == LL_ATON_RT_DONE) {
+                printf("    [Epoch %lu] ret=%d (DONE)\r\n", (unsigned long)epoch_count, ll_aton_rt_ret);
+            } else {
+                printf("    [Epoch %lu] ret=%d (Unknown)\r\n", (unsigned long)epoch_count, ll_aton_rt_ret);
             }
-            if (++safety_cnt > 300000) {
-                printf("⚠️  RunEpochBlock timeout.\n\r");
+
+            epoch_count++;
+
+            if (epoch_count >= max_epochs) {
+                printf("    [WARNING] Max epochs (%lu) reached, stopping\r\n", (unsigned long)max_epochs);
                 break;
             }
-        } while (ll_aton_rt_ret != LL_ATON_RT_DONE);
 
-        printf("RunEpochBlock return = %d\n\r", ll_aton_rt_ret);
+        } while (ll_aton_rt_ret != LL_ATON_RT_DONE && ll_aton_rt_ret != 0);
 
-        // Debug output: int8
-        printf("Output [0..15] (int8): ");
-        for (uint32_t i = 0; i < 16 && i < buff_out_len; i++) {
-            printf("%4d ", (int8_t)buffer_out[i]);
-        }
-        printf("\n\r");
+        printf("  Inference completed after %lu epochs.\r\n", (unsigned long)epoch_count);
 
-        // Try to interpret as float32 if length multiple of 4
-        if ((buff_out_len % 4) == 0) {
-            float f;
-            printf("Output [0..7] (float32 try): ");
-            for (uint32_t i = 0; i < 8 && (i * 4 + 3) < buff_out_len; i++) {
-                memcpy(&f, &buffer_out[i * 4], sizeof(float));
-                printf("%8.6f ", f);
+        /* Step 7: Invalidate cache before reading output */
+        printf("[Step 7] Invalidating output cache...\r\n");
+        mcu_cache_invalidate_range((uintptr_t)buffer_out, (uintptr_t)(buffer_out + buff_out_len));
+
+        /* Step 8: Verify output */
+        printf("[Step 8] Checking output buffer:\r\n");
+        printf("  Out[0]     = %4d\r\n", ((int8_t*)buffer_out)[0]);
+        printf("  Out[1000]  = %4d\r\n", ((int8_t*)buffer_out)[1000]);
+        printf("  Out[10000] = %4d\r\n", ((int8_t*)buffer_out)[10000]);
+        printf("  Out[55295] = %4d (middle)\r\n", ((int8_t*)buffer_out)[55295]);
+        printf("  Out[110591]= %4d (last)\r\n", ((int8_t*)buffer_out)[110591]);
+
+        /* Check if output is all zeros (indicates failure) */
+        bool all_zero = true;
+        for (uint32_t i = 0; i < 1000 && i < buff_out_len; i += 100) {
+            if (((int8_t*)buffer_out)[i] != 0) {
+                all_zero = false;
+                break;
             }
-            printf("\n\r");
         }
 
-        LL_ATON_RT_DeInit_Network(&NN_Instance_network_ssd);
+        if (all_zero) {
+            printf("  [WARNING] Output buffer is all zeros - inference may have failed\r\n");
+        } else {
+            printf("  [OK] Output buffer contains non-zero values\r\n");
+        }
+
+        printf("\r\n");
+
+        LL_ATON_RT_DeInit_Network(&NN_Instance_network_zerodce);
     }
 
-    // Cleanup runtime
     LL_ATON_RT_RuntimeDeInit();
-    printf("\n\r=== SSD Inference End ===\n\r");
+
+    printf("================================================================================\r\n");
+    printf("=== Inference test completed ===\r\n");
+    printf("================================================================================\r\n\r\n");
     /* USER CODE END 6 */
 }
-
-
 
 #ifdef __cplusplus
 }
